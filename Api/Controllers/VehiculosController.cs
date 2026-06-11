@@ -14,10 +14,15 @@ public sealed class VehiculosController : ControllerBase
     public VehiculosController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    public async Task<IActionResult> GetPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+    public async Task<IActionResult> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? Vin = null, [FromQuery] string? Marca = null, [FromQuery] string? Modelo = null, [FromQuery]  int? AnioDesde = null, [FromQuery] int? AnioHasta = null)
     {
-        var (items, total) = await _mediator.Send(new GetVehiculosPaged(page, pageSize, search));
-        return Ok(new { items, total, page, pageSize });
+        var (items, total) = await _mediator.Send(new GetVehiculosPaged(pageNumber, pageSize, Vin, Marca, Modelo, AnioDesde, AnioHasta));
+
+        Response.Headers.Append(
+            "X-Total-Count",
+            total.ToString());
+            
+        return Ok(items);
     }
 
     [HttpGet("{id:int}")]
