@@ -19,19 +19,40 @@ public sealed class ClienteRepository : IClienteRepository
     public async Task<IReadOnlyList<Cliente>> GetAllAsync(CancellationToken ct = default)
         => await _db.Clientes.Where(c => !c.IsDeleted).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<Cliente>> GetPagedAsync(int page, int pageSize, string? search = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Cliente>> GetPagedAsync(int page, int pageSize, string? Nombre = null, string? Correo = null, CancellationToken ct = default)
     {
-        var q = _db.Clientes.Where(c => !c.IsDeleted);
-        if (!string.IsNullOrWhiteSpace(search))
-            q = q.Where(c => c.NombreCompleto.Contains(search) || c.Cedula.Contains(search) || c.Email.Contains(search));
-        return await q.OrderBy(c => c.NombreCompleto).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        IQueryable<Cliente> q = _db.Clientes
+            .where(c => !c.IsDeleted);
+
+        if(!string.IsNullOrWhiteSpace(nombre))
+            q = q.Where(c =>
+                c.NombreCompleto.Contains(nombre));
+        
+        if(!string.IsNullOrWhiteSpace(correo))
+            q = q.Where(c =>
+                c.Email.Contains(correo));
+        
+        return await q
+            .OrderBy(c => c.NombreCompleto)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
     }
 
-    public async Task<int> CountAsync(string? search = null, CancellationToken ct = default)
+    public async Task<int> CountAsync(string? Nombre, string? Correo, CancellationToken ct = default)
     {
-        var q = _db.Clientes.Where(c => !c.IsDeleted);
-        if (!string.IsNullOrWhiteSpace(search))
-            q = q.Where(c => c.NombreCompleto.Contains(search) || c.Cedula.Contains(search) || c.Email.Contains(search));
+        IQueryable<Cliente> q = _db.Clientes
+            .where(c => !c.IsDeleted);
+
+        if(!string.IsNullOrWhiteSpace(nombre))
+            q = q.Where(c =>
+                c.NombreCompleto.Contains(nombre));
+        
+        if(!string.IsNullOrWhiteSpace(correo))
+            q = q.Where(c =>
+                c.Email.Contains(correo));
+                
         return await q.CountAsync(ct);
     }
 

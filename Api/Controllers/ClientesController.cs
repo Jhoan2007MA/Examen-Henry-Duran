@@ -14,10 +14,15 @@ public sealed class ClientesController : ControllerBase
     public ClientesController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    public async Task<IActionResult> GetPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+    public async Task<IActionResult> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? Nombre = null, string? Correo = null)
     {
-        var (items, total) = await _mediator.Send(new GetClientesPaged(page, pageSize, search));
-        return Ok(new { items, total, page, pageSize });
+        var (items, total) = await _mediator.Send(new GetClientesPaged(pageNumber, pageSize, Nombre, Correo));
+
+        Response.Headers.Append(
+            "X-Total-Count"
+            total.ToString());
+
+        return Ok(items);
     }
 
     [HttpGet("{id:int}")]

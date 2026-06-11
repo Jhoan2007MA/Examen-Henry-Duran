@@ -22,19 +22,52 @@ public sealed class VehiculoRepository : IVehiculoRepository
     public async Task<IReadOnlyList<Vehiculo>> GetByClienteIdAsync(int clienteId, CancellationToken ct = default)
         => await _db.Vehiculos.Where(v => v.ClienteId == clienteId && !v.IsDeleted).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<Vehiculo>> GetPagedAsync(int page, int pageSize, string? search = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Vehiculo>> GetPagedAsync(int page, int pageSize, string? Vin = null, string? Marca = null, string? Modelo = null, int? AnioDesde = null, int? AnioHasta = null, CancellationToken ct = default)
     {
         IQueryable<Vehiculo> q = _db.Vehiculos.Where(v => !v.IsDeleted).Include(v => v.Cliente);
-        if (!string.IsNullOrWhiteSpace(search))
-            q = q.Where(v => v.Placa.Contains(search) || v.Marca.Contains(search) || v.Modelo.Contains(search) || v.Vin.Contains(search));
-        return await q.OrderBy(v => v.Placa).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+
+        if (!string.IsNullOrWhiteSpace(Vin))
+            q = q.Where(v => v.Vin == vin);
+        
+        if (!string.IsNullOrWhiteSpace(Marca))
+            q = q.Where(v => v.Marca.Contains(Marca));
+        
+        if (!string.IsNullOrWhiteSpace(Modelo))
+            q = q.Where(v => v.Modelo.Contains(Modelo));
+
+        if (AnioDesde.HasValue)
+            q = q.Where(v => v.Anio <= AnioDesde);
+
+        if (AnioHasta.HasValue)
+            q = q.Where(v => v.Anio <= AnioHasta);
+
+        return await q
+            .OrderBy(c => c.Marca)
+            .ThenBy(v => v.Modelo)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
     }
 
     public async Task<int> CountAsync(string? search = null, CancellationToken ct = default)
     {
-        var q = _db.Vehiculos.Where(v => !v.IsDeleted);
-        if (!string.IsNullOrWhiteSpace(search))
-            q = q.Where(v => v.Placa.Contains(search) || v.Marca.Contains(search) || v.Modelo.Contains(search));
+        IQueryable<Vehiculo> q = _db.Vehiculos.Where(v => !v.IsDeleted).Include(v => v.Cliente);
+
+        if (!string.IsNullOrWhiteSpace(Vin))
+            q = q.Where(v => v.Vin == vin);
+        
+        if (!string.IsNullOrWhiteSpace(Marca))
+            q = q.Where(v => v.Marca.Contains(Marca));
+        
+        if (!string.IsNullOrWhiteSpace(Modelo))
+            q = q.Where(v => v.Modelo.Contains(Modelo));
+
+        if (AnioDesde.HasValue)
+            q = q.Where(v => v.Anio <= AnioDesde);
+
+        if (AnioHasta.HasValue)
+            q = q.Where(v => v.Anio <= AnioHasta);
+            
         return await q.CountAsync(ct);
     }
 
